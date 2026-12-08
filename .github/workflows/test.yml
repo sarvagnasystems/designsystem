@@ -24,6 +24,8 @@ jobs:
             flags: ""
           - name: JavaScript app with src/
             flags: "--js --src-dir"
+          - name: Typescript app with React Compiler
+            flags: "--react-compiler"
     env:
       DS: github:${{ github.repository }}#${{ github.sha }}
     steps:
