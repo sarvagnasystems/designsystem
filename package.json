@@ -1,0 +1,25 @@
+{
+  "name": "@sarvagna/designsystem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sarvagna's design system: the locked shadcn Create settings, the Sarvagna logo and the init/sync command every product uses.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": "github:sarvagnasystems/designsystem",
+  "type": "module",
+  "bin": {
+    "designsystem": "cli/index.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.0",
+    "shadcn": "4.24.1"
+  },
+  "productDependencies": {
+    "$comment": "Exact versions `init` and `sync` install into products, next to shadcn.",
+    "geist": "1.9.2",
+    "next-themes": "0.4.6"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@12.21.0"
+}

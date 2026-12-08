@@ -1,0 +1,28 @@
+{
+  "$comment": "Sarvagna's locked shadcn Create settings. Every product gets exactly these. A product chooses only `theme` and `chartColor`, from the lists below. Changing anything in `locked` is a new release of the design system.",
+  "shadcn": "4.24.1",
+  "componentLibrary": "base",
+  "locked": {
+    "style": "rhea",
+    "baseColor": "neutral",
+    "font": "geist",
+    "fontHeading": "inherit",
+    "iconLibrary": "lucide",
+    "radius": "default",
+    "menuColor": "default",
+    "menuAccent": "subtle"
+  },
+  "default": {
+    "theme": "neutral",
+    "chartColor": "neutral"
+  },
+  "choices": {
+    "theme": ["neutral", "amber", "blue", "cyan", "emerald", "fuchsia", "green", "indigo", "lime", "orange", "pink", "purple", "red", "rose", "sky", "teal", "violet", "yellow"],
+    "chartColor": ["neutral", "amber", "blue", "cyan", "emerald", "fuchsia", "green", "indigo", "lime", "orange", "pink", "purple", "red", "rose", "sky", "teal", "violet", "yellow"]
+  },
+  "check": {
+    "$comment": "Codes the Create page gives for these settings. The command refuses to run if shadcn's encoder no longer reproduces them.",
+    "neutral/neutral": "b27Gcu6y",
+    "lime/neutral": "b27JkUXg"
+  }
+}

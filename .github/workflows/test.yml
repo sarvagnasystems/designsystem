@@ -1,0 +1,94 @@
+# Builds a fresh Next.js app with this commit of the design system, the same way a product does.
+# Runs on every push, every Monday (to catch changes in create-next-app) and by hand.
+name: test
+
+on:
+  push:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: TypeScript app
+            flags: ""
+          - name: JavaScript app with src/
+            flags: "--js --src-dir"
+    env:
+      DS: github:${{ github.repository }}#${{ github.sha }}
+    steps:
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.21.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Create a Next.js app
+        run: |
+          git config --global user.name "test"
+          git config --global user.email "test@example.com"
+          git config --global init.defaultBranch main
+          pnpm create next-app@latest app --yes --use-pnpm ${{ matrix.flags }}
+
+      - name: init
+        working-directory: app
+        run: |
+          pnpm dlx "$DS" init --theme lime --chart neutral --yes
+          test -f sarvagna.json
+          test -f public/sarvagna/sarvagna-logo-black.svg
+          git add -A && git commit -qm "Sarvagna design system"
+
+      - name: Lint and build
+        working-directory: app
+        run: |
+          pnpm lint
+          pnpm build
+
+      - name: No Google Fonts in the build
+        working-directory: app
+        run: |
+          if grep -rqE "fonts\.(googleapis|gstatic)\.com" .next/static; then
+            echo "The build loads Google Fonts. Geist should come from the geist package."
+            exit 1
+          fi
+
+      - name: check
+        working-directory: app
+        run: pnpm dlx "$DS" check
+
+      - name: sync changes nothing
+        working-directory: app
+        run: |
+          pnpm dlx "$DS" sync --yes
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
+      - name: sync removes logo files a release dropped
+        working-directory: app
+        run: |
+          touch public/sarvagna/sarvagna-logo-old.svg
+          git add -A && git commit -qm "old logo file"
+          pnpm dlx "$DS" sync --yes
+          test ! -f public/sarvagna/sarvagna-logo-old.svg
+          git add -A && git commit -qm "sync"
+
+      - name: check catches drift
+        working-directory: app
+        run: |
+          pnpm dlx "$DS" init --theme blue --chart neutral --yes
+          node -e 'const f="sarvagna.json",r=JSON.parse(require("fs").readFileSync(f));r.theme="lime";require("fs").writeFileSync(f,JSON.stringify(r,null,2))'
+          if pnpm dlx "$DS" check; then
+            echo "check should have failed: globals.css is blue but sarvagna.json says lime."
+            exit 1
+          fi
